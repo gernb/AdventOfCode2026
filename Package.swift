@@ -6,6 +6,9 @@ import PackageDescription
 let package = Package(
     name: "AdventOfCode2026",
     platforms: [.macOS(.v27)],
+    dependencies: [
+      .package(url: "https://github.com/LuizZak/swift-z3.git", branch: "master"),
+    ],
     targets: [
         .executableTarget(
             name: "Day01",
@@ -33,6 +36,9 @@ let package = Package(
         ),
         .executableTarget(
             name: "Day07",
+            dependencies: [
+              .product(name: "SwiftZ3", package: "swift-z3"),
+            ],
             path: "Sources/Day 07"
         ),
         .executableTarget(

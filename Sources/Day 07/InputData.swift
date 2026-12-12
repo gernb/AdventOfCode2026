@@ -12,7 +12,6 @@ struct InputData: CustomStringConvertible {
         challengeData.map { Self(name: "challenge", data: $0) }
     ]}
     static func part2(_ challengeData: String?) -> [Self?] {[
-        .example,
         challengeData.map { Self(name: "challenge", data: $0) }
     ]}
 
@@ -26,5 +25,13 @@ struct InputData: CustomStringConvertible {
         name: "example",
         data:
 """
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
 """)
 }

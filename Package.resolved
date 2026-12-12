@@ -1,0 +1,15 @@
+{
+  "originHash" : "11672b7ceaba7812c6fc4937c86f70e0e89215f5d2735febf4f594eee7dcf56c",
+  "pins" : [
+    {
+      "identity" : "swift-z3",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/LuizZak/swift-z3.git",
+      "state" : {
+        "branch" : "master",
+        "revision" : "c66e7d6efe152bd76a0374e1c46caf3c849aab57"
+      }
+    }
+  ],
+  "version" : 3
+}
