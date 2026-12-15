@@ -26,5 +26,8 @@ struct InputData: CustomStringConvertible {
         name: "example",
         data:
 """
+Seed: abcde
+Password start: 60
+Password length: 8
 """)
 }
