@@ -103,8 +103,111 @@ enum Part1 {
 
 // MARK: - Part 2
 
+extension Region {
+  func shelters() -> [Coordinate] {
+    self.filter { $0.value == .shelter }.map(\.key)
+  }
+}
+
+struct State: Hashable {
+  let robots: [Coordinate]
+
+  func cost(_ distances: [Coordinate: Int]) -> Int {
+    robots.map { distances[$0]! }.max()!
+  }
+
+  func allInShelters(for region: Region) -> Bool {
+    robots.map { region[$0] == .shelter }.allSatisfy(\.self)
+  }
+
+  func nextStates(for region: Region, distances: [Coordinate: Int]) -> [(node: State, cost: Int)] {
+    let states = (0 ..< 4).map { idx in
+      let nextRobots = robots.map { current in
+        let next = current.neighbours[idx]
+        return region[next] != .crystal ? next : current
+      }
+      return State(robots: nextRobots)
+    }
+    var next = Set(states)
+    next.remove(self)
+    return next.map { ($0, $0.cost(distances)) }
+  }
+}
+
+func findShortestDistances(to node: Coordinate, using getNextNodes: ((Coordinate) -> [Coordinate])) -> [Coordinate: Int] {
+  var distances: [Coordinate: Int] = [:]
+  var queue: [(node: Coordinate, distance: Int)] = [(node, 0)]
+
+  while queue.isEmpty == false {
+    var (node, distance) = queue.removeFirst()
+    distances[node] = min(distance, distances[node, default: .max])
+    let nextNodes = getNextNodes(node)
+    distance += 1
+    for nextNode in nextNodes {
+      if let previousDistance = distances[nextNode], previousDistance <= distance {
+        continue
+      }
+      if queue.contains(where: { $0.node == nextNode && $0.distance <= distance } ) {
+        continue
+      }
+      queue.append((nextNode, distance))
+    }
+  }
+
+  return distances
+}
+
+func findShortestPath<Node: Hashable>(from start: Node, using getNextNodes: ((Node) -> [(node: Node, cost: Int)]?)) -> (path: [Node], cost: Int)? {
+  typealias Path = [Node]
+  var visited: [Node: Int] = [:]
+  var queue: [Node: (path: Path, cost: Int)] = [start: ([], 0)]
+
+  while let (node, (path, currentCost)) = queue.min(by: { $0.value.cost < $1.value.cost }) {
+    queue.removeValue(forKey: node)
+    guard let nextNodes = getNextNodes(node) else {
+      return (path + [node], currentCost)
+    }
+    let newPath = path + [node]
+    for (nextNode, cost) in nextNodes {
+      let newCost = cost + newPath.count
+      if let previousCost = visited[nextNode], previousCost <= newCost {
+        continue
+      }
+      if let queued = queue[nextNode], queued.cost <= newCost {
+        continue
+      }
+      queue[nextNode] = (newPath, newCost)
+    }
+    visited[node] = currentCost
+  }
+
+  // No possible path exists
+  return nil
+}
+
 enum Part2 {
   static func run(_ source: InputData) {
-    print("Part 2 (\(source)): TODO")
+    let regions = parseRegions(from: source.lines)
+    let instructionCounts = regions.enumerated().map { idx, region in
+      let distances = region.shelters()
+        .map {
+          findShortestDistances(to: $0) { current in
+            current.neighbours.filter { region[$0] != .crystal }
+          }
+        }
+        .reduce([:]) { result, distances in
+          result.merging(distances, uniquingKeysWith: { _, _ in fatalError() })
+        }
+
+      let start = State(robots: region.robots())
+      let instructions = findShortestPath(from: start) { current in
+        if current.allInShelters(for: region) {
+          return nil
+        }
+        return current.nextStates(for: region, distances: distances)
+      }!
+      return instructions.path.count - 1
+    }
+    print("Part 2 (\(source)): \(instructionCounts.reduce(1, *))")
   }
 }
